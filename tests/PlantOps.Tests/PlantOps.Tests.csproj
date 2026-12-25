@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/PlantOps.Domain/PlantOps.Domain.csproj" />
+    <ProjectReference Include="../../src/PlantOps.Simulator/PlantOps.Simulator.csproj" />
+  </ItemGroup>
+</Project>
