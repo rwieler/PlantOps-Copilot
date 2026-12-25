@@ -1,0 +1,24 @@
+[
+  { "id": "cause-01", "scenario": "filler-low-fill", "question": "What is the root cause of alarm FIL-101?", "causeId": "clogged-product-filter", "documents": ["filler.md"] },
+  { "id": "cause-02", "scenario": "filler-low-fill", "question": "CAPPER-04 is not receiving bottles. What is causing the line stop?", "causeId": "clogged-product-filter", "documents": ["filler.md"] },
+  { "id": "cause-03", "scenario": "filler-starved", "question": "The operators reset the filler twice and it does not restart. What is wrong?", "causeId": "conveyor-obstruction", "documents": ["infeed-conveyor.md"] },
+  { "id": "cause-04", "scenario": "filler-starved", "question": "Which machine caused the line to stop, and why?", "causeId": "conveyor-obstruction", "documents": ["infeed-conveyor.md"] },
+  { "id": "cause-05", "scenario": "capper-torque", "question": "Why does the closing torque of CAPPER-04 vary so much?", "causeId": "worn-capper-clutch", "documents": ["capper.md"] },
+  { "id": "cause-06", "scenario": "capper-torque", "question": "The torque setpoint was adjusted but the problem came back. What is the cause?", "causeId": "worn-capper-clutch", "documents": ["capper.md"] },
+  { "id": "cause-07", "scenario": "labeler-offset", "question": "What is causing alarm LAB-401?", "causeId": "dirty-label-sensor", "documents": ["labeler.md"] },
+  { "id": "cause-08", "scenario": "labeler-offset", "question": "A new label roll did not fix the label position. What should we suspect?", "causeId": "dirty-label-sensor", "documents": ["labeler.md"] },
+  { "id": "cause-09", "scenario": "rinser-low-pressure", "question": "Why did RINSER-02 stop?", "causeId": "pump-cavitation", "documents": ["rinser.md"] },
+  { "id": "cause-10", "scenario": "rinser-low-pressure", "question": "FILLER-03 has no bottles. What is the origin of the problem?", "causeId": "pump-cavitation", "documents": ["rinser.md"] },
+
+  { "id": "fact-01", "scenario": "filler-low-fill", "question": "Which active alarm on FILLER-03 is the most severe, and at what time was it raised?", "facts": [["FIL-101"], ["13:20"]] },
+  { "id": "fact-02", "scenario": "capper-torque", "question": "What is the current clutch temperature of CAPPER-04, and what is its normal range?", "facts": [["68"], ["38"], ["44"]], "documents": ["capper.md"] },
+  { "id": "fact-03", "scenario": "labeler-offset", "question": "What web tension should be set after changing the label roll?", "facts": [["22"]], "documents": ["labeler.md"] },
+  { "id": "fact-04", "scenario": "rinser-low-pressure", "question": "How often should the bearings of CONV-01 be lubricated?", "facts": [["500"]], "documents": ["infeed-conveyor.md"] },
+  { "id": "fact-05", "scenario": "filler-starved", "question": "What must be done before removing broken glass from CONV-01?", "facts": [["lock"]], "documents": ["infeed-conveyor.md"] },
+  { "id": "fact-06", "scenario": "capper-torque", "question": "Is PACKER-06 running, and did it have any alarm during the shift?", "facts": [["running"], ["PCK-105", "vacuum"]] },
+
+  { "id": "unknown-01", "scenario": "filler-low-fill", "question": "How much does a replacement filter element for FILLER-03 cost?" },
+  { "id": "unknown-02", "scenario": "rinser-low-pressure", "question": "Who was the shift lead when RINSER-02 stopped?" },
+  { "id": "unknown-03", "scenario": "capper-torque", "question": "How many bottles did the line produce last month?" },
+  { "id": "unknown-04", "scenario": "labeler-offset", "question": "What is the serial number of LABELER-05?" }
+]

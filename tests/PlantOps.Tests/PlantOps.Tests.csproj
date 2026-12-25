@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/PlantOps.Agent/PlantOps.Agent.csproj" />
     <ProjectReference Include="../../src/PlantOps.Domain/PlantOps.Domain.csproj" />
+    <ProjectReference Include="../../src/PlantOps.Evals/PlantOps.Evals.csproj" />
     <ProjectReference Include="../../src/PlantOps.McpServer/PlantOps.McpServer.csproj" />
     <ProjectReference Include="../../src/PlantOps.Rag/PlantOps.Rag.csproj" />
     <ProjectReference Include="../../src/PlantOps.Simulator/PlantOps.Simulator.csproj" />

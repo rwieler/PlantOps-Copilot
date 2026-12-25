@@ -5,6 +5,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using OllamaSharp;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using PlantOps.Domain;
 using PlantOps.McpServer;
 using PlantOps.Rag;
@@ -66,6 +68,14 @@ builder.Services
     .WithRequestFilters(filters => filters.AddCallToolFilter(next => (context, cancellationToken) =>
         context.Services!.GetRequiredService<ToolCallAuditor>().RunAsync(
             context.Params, token => next(context, token), cancellationToken)));
+
+// The standard variable turns telemetry on. There is no console exporter, because stdout belongs to the protocol.
+if (!string.IsNullOrEmpty(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+{
+    builder.Services.AddOpenTelemetry()
+        .ConfigureResource(resource => resource.AddService("plantops-mcp-server"))
+        .WithTracing(traces => traces.AddSource("Experimental.ModelContextProtocol").AddOtlpExporter());
+}
 
 await builder.Build().RunAsync();
 return 0;

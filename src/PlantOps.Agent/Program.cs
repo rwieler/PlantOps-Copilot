@@ -70,6 +70,7 @@ Command CreateAskCommand()
     {
         try
         {
+            using var telemetry = AgentTelemetry.Start();
             var ollamaAddress = Address(parsed.GetValue(ollama), "--ollama", Uri.UriSchemeHttp, Uri.UriSchemeHttps);
             var chat = parsed.GetValue(provider) == "azure"
                 ? ChatModel.AzureOpenAI(Address(parsed.GetValue(azureEndpoint), "--azure-endpoint", Uri.UriSchemeHttps), parsed.GetValue(model)!)

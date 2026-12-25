@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -78,6 +79,8 @@ public sealed class Investigator(ChatModel model, IEnumerable<McpClientTool> too
         TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver(),
     };
 
+    private readonly IChatClient _client = AgentTelemetry.Observe(model.Client);
+
     /// <summary>The tools this agent may use, whatever the server offers.</summary>
     private static readonly HashSet<string> AllowedTools =
         ["get_equipment_status", "list_active_alarms", "get_event_history", "search_manuals", "propose_action"];
@@ -94,6 +97,8 @@ public sealed class Investigator(ChatModel model, IEnumerable<McpClientTool> too
             throw new InvestigationException($"The question must have between 1 and {MaxQuestionLength} characters.");
         }
 
+        using var activity = AgentTelemetry.Source.StartActivity("investigate");
+        activity?.SetTag("plantops.model", model.Name);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(options.Timeout);
         try
@@ -102,14 +107,15 @@ public sealed class Investigator(ChatModel model, IEnumerable<McpClientTool> too
             var notes = await CollectAsync(question, log, onProgress, limit.Token);
             if (log.Items.Count == 0)
             {
-                return AnswerBuilder.WithoutEvidence(log);
+                return Observe(activity, AnswerBuilder.WithoutEvidence(log), log);
             }
 
             onProgress?.Invoke("writing the report");
-            return AnswerBuilder.Build(await ReportAsync(question, notes, log, limit.Token), log);
+            return Observe(activity, AnswerBuilder.Build(await ReportAsync(question, notes, log, limit.Token), log), log);
         }
         catch (Exception ex) when (ex is not InvestigationException && !cancellationToken.IsCancellationRequested)
         {
+            activity?.SetStatus(ActivityStatusCode.Error, ex.GetType().Name);
             throw limit.IsCancellationRequested
                 ? new InvestigationException($"No answer within {options.Timeout.TotalSeconds:0} seconds.", ex)
                 : new InvestigationException($"The model {model.Name} or the plant server failed: {ex.Message}", ex);
@@ -120,7 +126,7 @@ public sealed class Investigator(ChatModel model, IEnumerable<McpClientTool> too
         string question, EvidenceLog log, Action<string>? onProgress, CancellationToken cancellationToken)
     {
         // Not disposed: it would also dispose the chat client, which belongs to the caller.
-        var client = new FunctionInvokingChatClient(model.Client) { MaximumIterationsPerRequest = options.MaxIterations };
+        var client = new FunctionInvokingChatClient(_client) { MaximumIterationsPerRequest = options.MaxIterations };
         var agent = CreateAgent("investigator", InvestigatorInstructions, client, chat => chat.Tools =
             [.. tools.Where(t => AllowedTools.Contains(t.Name)).Select(t => new RecordedTool(t, log, onProgress))]);
         var session = await agent.CreateSessionAsync(cancellationToken);
@@ -143,12 +149,21 @@ public sealed class Investigator(ChatModel model, IEnumerable<McpClientTool> too
         return response.Messages.LastOrDefault(m => m.Role == ChatRole.Assistant)?.Text ?? string.Empty;
     }
 
+    private static Answer Observe(Activity? activity, Answer answer, EvidenceLog log)
+    {
+        activity?.SetTag("plantops.answered", answer.Answered);
+        activity?.SetTag("plantops.confidence", answer.Confidence.ToString());
+        activity?.SetTag("plantops.tool_calls", log.Calls.Count);
+        activity?.SetTag("plantops.warnings", answer.Warnings.Count);
+        return answer;
+    }
+
     private static int CountRequests(AgentResponse response) => response.Messages.Count(m => m.Role == ChatRole.Assistant);
 
     private async Task<ReportDraft> ReportAsync(
         string question, string notes, EvidenceLog log, CancellationToken cancellationToken)
     {
-        var agent = CreateAgent("reporter", ReporterInstructions, model.Client, chat =>
+        var agent = CreateAgent("reporter", ReporterInstructions, _client, chat =>
             chat.ResponseFormat = ChatResponseFormat.ForJsonSchema<ReportDraft>(JsonOptions));
         var prompt = JsonSerializer.Serialize(
             new

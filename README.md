@@ -17,6 +17,7 @@ sources.
 - [x] RAG over equipment manuals, with cited sources
 - [x] LLM agent with human approval for every proposed action
 - [ ] Evaluation suite, including questions it should refuse to answer
+- [ ] Local web interface
 - [ ] OPC UA adapter
 
 ## Build and test
@@ -90,6 +91,14 @@ Scenarios: `filler-low-fill`, `filler-starved`, `capper-torque`,
 
 Every tool call is recorded in a SQLite database in the user's local
 application data folder. Use `--database <path>` to choose another file.
+
+## Telemetry
+
+The agent and the MCP server can send OpenTelemetry data to any OTLP collector.
+It is off until the standard variable `OTEL_EXPORTER_OTLP_ENDPOINT` is set, for
+example to `http://localhost:4317`. One trace then shows a whole investigation:
+model requests, tool calls and the work in the server process, with durations
+and token counts. Questions, answers and tool data are not included.
 
 ## Tech stack
 
