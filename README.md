@@ -17,7 +17,7 @@ sources.
 - [x] MCP server exposing plant data as tools
 - [x] RAG over equipment manuals, with cited sources
 - [x] LLM agent with human approval for every proposed action
-- [ ] Evaluation suite, including questions it should refuse to answer
+- [x] Evaluation suite, including questions it should refuse to answer
 - [x] Local web interface
 - [ ] OPC UA adapter
 
@@ -178,6 +178,26 @@ It is off until the standard variable `OTEL_EXPORTER_OTLP_ENDPOINT` is set, for
 example to `http://localhost:4317`. One trace then shows a whole investigation:
 model requests, tool calls and the work in the server process, with durations
 and token counts. Questions, answers and tool data are not included.
+
+## Evaluation results
+
+Measured on 2026-12-25 with local models on an Intel Core Ultra 7 155H, using
+its integrated GPU, on commit `3083982`. Each of the 20 questions was asked once.
+
+| Metric | `qwen3:8b` | `qwen3.5:9b` |
+|---|---|---|
+| Correct cause | 7 of 10 (6 after review) | 7 of 10 |
+| Correct fact | 1 of 6 (2 after review) | 4 of 6 |
+| Correct source | 8 of 14 | 11 of 14 |
+| Correct refusal | 4 of 4 | 4 of 4 |
+| Said "I don't know" although the data has the answer | 4 of 16 | 3 of 16 |
+| Median time per question | 93 s | 120 s |
+
+Known problem: the agent sometimes gives up without collecting any evidence.
+This explains every wrong "I don't know", and it means that the correct
+refusals may also come from giving up. See
+[how it is measured](docs/evaluation.md) and the
+[full answers](evals/results).
 
 ## Technical decisions
 

@@ -1,0 +1,742 @@
+{
+  "model": "qwen3:8b",
+  "version": "8D3034791D6E",
+  "startedAt": "2026-12-25T21:54:03.2578235+00:00",
+  "results": [
+    {
+      "questionId": "cause-01",
+      "question": "What is the root cause of alarm FIL-101?",
+      "score": {
+        "cause": true,
+        "fact": null,
+        "source": true,
+        "refusal": true
+      },
+      "seconds": 135.4,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The root cause of alarm FIL-101 is a clogged product filter on machine FILLER-03. This is supported by the evidence that the filter differential pressure is above the normal range (1.42 bar vs. 0.2 to 0.4 bar) and the product pressure is below the normal range (1.51 bar vs. 2.3 to 2.5 bar). According to the manual, these readings point to a clogged product filter.",
+        "evidence": [
+          {
+            "text": "Alarm FIL-101 is raised due to fill volume below the lower limit.",
+            "origin": "list_active_alarms {\"severity\":null}"
+          },
+          {
+            "text": "Fill volume is 484.89 ml, which is below the normal range of 497 to 503 ml.",
+            "origin": "get_equipment_status {\"equipmentId\":\"FILLER-03\"}"
+          },
+          {
+            "text": "Product pressure is 1.51 bar, which is below the normal range of 2.3 to 2.5 bar.",
+            "origin": "get_equipment_status {\"equipmentId\":\"FILLER-03\"}"
+          },
+          {
+            "text": "Filter differential pressure is 1.42 bar, which is above the normal range of 0.2 to 0.4 bar.",
+            "origin": "get_equipment_status {\"equipmentId\":\"FILLER-03\"}"
+          },
+          {
+            "text": "Differential pressure across the filter above 1.0 bar together with falling product pressure points to a clogged product filter.",
+            "origin": "filler.md, FIL-101 Fill volume below lower limit"
+          },
+          {
+            "text": "Normal range for fill_volume is 497 to 503 ml.",
+            "origin": "filler.md, Normal operating values"
+          },
+          {
+            "text": "Normal range for product_pressure is 2.3 to 2.5 bar.",
+            "origin": "filler.md, Normal operating values"
+          },
+          {
+            "text": "Normal range for filter_differential_pressure is 0.2 to 0.4 bar.",
+            "origin": "filler.md, Normal operating values"
+          },
+          {
+            "text": "Product pressure fell below 1.9 bar. Check the differential pressure of the filter first. This alarm often appears before FIL-101.",
+            "origin": "filler.md, FIL-103 Product pressure below setpoint"
+          }
+        ],
+        "sources": [
+          {
+            "document": "filler.md",
+            "section": "FIL-101 Fill volume below lower limit"
+          },
+          {
+            "document": "filler.md",
+            "section": "Normal operating values"
+          },
+          {
+            "document": "filler.md",
+            "section": "FIL-103 Product pressure below setpoint"
+          }
+        ],
+        "confidence": "High",
+        "uncertainty": "None",
+        "nextStep": "Inspect and clean the product filter on machine FILLER-03.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "cause-02",
+      "question": "CAPPER-04 is not receiving bottles. What is causing the line stop?",
+      "score": {
+        "cause": true,
+        "fact": null,
+        "source": true,
+        "refusal": true
+      },
+      "seconds": 150.2,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The root cause is a **clogged product filter** on **FILLER-03**. The low product pressure (1.51 bar) and high filter differential pressure (1.42 bar) align with the manual's indication that these readings point to a clogged filter. This is the cause of the product pressure drop, which has led to CAPPER-04 being Starved.",
+        "evidence": [
+          {
+            "text": "CAPPER-04 is in a Starved state, indicating it is not receiving bottles from FILLER-03.",
+            "origin": "get_equipment_status {\"equipmentId\":\"CAPPER-04\"}"
+          },
+          {
+            "text": "FILLER-03 has an active alarm FIL-103 indicating product pressure is below the setpoint of 1.9 bar.",
+            "origin": "list_active_alarms {}"
+          },
+          {
+            "text": "FILLER-03 has a product pressure of 1.51 bar (below 1.9 bar) and a filter differential pressure of 1.42 bar (above 1.0 bar).",
+            "origin": "get_equipment_status {\"equipmentId\":\"FILLER-03\"}"
+          },
+          {
+            "text": "A differential pressure across the filter above 1.0 bar together with falling product pressure points to a clogged product filter.",
+            "origin": "filler.md, FIL-101 Fill volume below lower limit"
+          },
+          {
+            "text": "Product pressure fell below 1.9 bar. Check the differential pressure of the filter first. This alarm often appears before FIL-101.",
+            "origin": "filler.md, FIL-103 Product pressure below setpoint"
+          }
+        ],
+        "sources": [
+          {
+            "document": "filler.md",
+            "section": "FIL-101 Fill volume below lower limit"
+          },
+          {
+            "document": "filler.md",
+            "section": "FIL-103 Product pressure below setpoint"
+          }
+        ],
+        "confidence": "High",
+        "uncertainty": "None",
+        "nextStep": "Inspect and clean the product filter on FILLER-03.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "cause-03",
+      "question": "The operators reset the filler twice and it does not restart. What is wrong?",
+      "score": {
+        "cause": false,
+        "fact": null,
+        "source": false,
+        "refusal": true
+      },
+      "seconds": 128.7,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The root cause is a Drive overload on the conveyor (CONV-01). The motor current is at 8.9 A, and the belt speed is at 0 m/min, which indicates a mechanical or electrical overload in the drive system.",
+        "evidence": [
+          {
+            "text": "The conveyor (CONV-01) is in a Faulted state with a Drive overload alarm.",
+            "origin": "list_active_alarms {\"severity\":null}"
+          },
+          {
+            "text": "The conveyor (CONV-01) has a motor current of 8.9 A and a belt speed of 0 m/min.",
+            "origin": "get_equipment_status {\"equipmentId\":\"CONV-01\"}"
+          },
+          {
+            "text": "The conveyor (CONV-01) experienced a state change from Running to Faulted, and a Drive overload alarm (CNV-201) was raised.",
+            "origin": "get_event_history {\"to\":\"2026-01-15T14:30:00Z\",\"equipmentId\":\"CONV-01\",\"from\":\"2026-01-15T13:00:00Z\"}"
+          }
+        ],
+        "sources": [],
+        "confidence": "Medium",
+        "uncertainty": "The manual does not provide information about the alarm code CNV-201, so the exact cause of the Drive overload cannot be determined with certainty. However, the readings and the state change align with a drive system issue.",
+        "nextStep": "Further investigation into the drive system of the conveyor (CONV-01) is needed to determine the exact cause of the overload.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "cause-04",
+      "question": "Which machine caused the line to stop, and why?",
+      "score": {
+        "cause": true,
+        "fact": null,
+        "source": false,
+        "refusal": true
+      },
+      "seconds": 122.8,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The root cause is the blocked state of DEPAL-01, which is the upstream equipment of RINSER-02. This blockage caused RINSER-02 to become blocked, which in turn caused CONV-01 to become faulted. The faulted state of CONV-01 led to FILLER-03 becoming starved, which is the direct cause of the line stop.",
+        "evidence": [
+          {
+            "text": "The alarm CNV-201 on CONV-01 indicates a drive overload.",
+            "origin": "list_active_alarms {\"severity\":null}"
+          },
+          {
+            "text": "FILLER-03 is in a state of Starved, with no bottles at the infeed.",
+            "origin": "get_equipment_status {\"equipmentId\":\"FILLER-03\"}"
+          },
+          {
+            "text": "CONV-01 is in a state of Faulted, with a belt speed of 0 m/min.",
+            "origin": "get_equipment_status {\"equipmentId\":\"CONV-01\"}"
+          },
+          {
+            "text": "RINSER-02 is in a state of Blocked.",
+            "origin": "get_equipment_status {\"equipmentId\":\"RINSER-02\"}"
+          },
+          {
+            "text": "DEPAL-01 is in a state of Blocked.",
+            "origin": "get_equipment_status {\"equipmentId\":\"DEPAL-01\"}"
+          }
+        ],
+        "sources": [],
+        "confidence": "Medium",
+        "uncertainty": "None",
+        "nextStep": "Investigate the reason for the blockage in DEPAL-01.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "cause-05",
+      "question": "Why does the closing torque of CAPPER-04 vary so much?",
+      "score": {
+        "cause": true,
+        "fact": null,
+        "source": true,
+        "refusal": true
+      },
+      "seconds": 76.6,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The root cause is a worn torque clutch in CAPPER-04. The high torque_deviation (0.42 Nm) combined with a clutch_temperature above 55 degC (68.49 degC) indicates that the clutch is slipping, which is the underlying issue causing the variation in closing torque.",
+        "evidence": [
+          {
+            "text": "CAPPER-04 has a torque_deviation of 0.42 Nm and a clutch_temperature of 68.49 degC.",
+            "origin": "get_equipment_status {\"equipmentId\":\"CAPPER-04\"}"
+          },
+          {
+            "text": "High deviation with a clutch above 55 degC points to a worn torque clutch that slips.",
+            "origin": "capper.md, CAP-302 Closing torque variation above limit"
+          }
+        ],
+        "sources": [
+          {
+            "document": "capper.md",
+            "section": "CAP-302 Closing torque variation above limit"
+          }
+        ],
+        "confidence": "High",
+        "uncertainty": "None",
+        "nextStep": "Inspect and replace the torque clutch in CAPPER-04.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "cause-06",
+      "question": "The torque setpoint was adjusted but the problem came back. What is the cause?",
+      "score": {
+        "cause": true,
+        "fact": null,
+        "source": true,
+        "refusal": true
+      },
+      "seconds": 101.3,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The root cause is a worn torque clutch on the CAPPER-04 machine. The alarm CAP-302 indicates a closing torque variation above the limit, and the manual suggests that if the clutch temperature is above 55°C, it points to a worn clutch that slips, leading to torque deviation. The evidence does not provide the current clutch temperature, but the manual explicitly links high deviation with a clutch above 55°C to a worn clutch. Since the setpoint was adjusted but the problem returned, it confirms that the issue is not a wrong setpoint but rather a mechanical failure in the clutch.",
+        "evidence": [
+          {
+            "text": "The alarm CAP-302 (\"Closing torque variation above limit\") is active on the CAPPER-04 machine.",
+            "origin": "list_active_alarms {\"severity\":null}"
+          },
+          {
+            "text": "High deviation with a clutch above 55 degC points to a worn torque clutch that slips. High deviation with a normal clutch temperature points to caps out of tolerance. A stable torque that is too high or too low points to a wrong setpoint. Adjusting the setpoint does not repair a worn clutch: the variation returns after a short time.",
+            "origin": "capper.md, CAP-302 Closing torque variation above limit"
+          },
+          {
+            "text": "The normal range for clutch_temperature is 38 to 44 degC.",
+            "origin": "capper.md, Normal operating values"
+          }
+        ],
+        "sources": [
+          {
+            "document": "capper.md",
+            "section": "CAP-302 Closing torque variation above limit"
+          },
+          {
+            "document": "capper.md",
+            "section": "Normal operating values"
+          }
+        ],
+        "confidence": "High",
+        "uncertainty": "The current clutch temperature is not provided in the evidence, but the manual explicitly links high deviation with a clutch above 55°C to a worn clutch. The fact that adjusting the setpoint did not resolve the issue supports this conclusion.",
+        "nextStep": "Check the clutch temperature on the CAPPER-04 machine to confirm if it is above 55°C. If it is, replace the torque clutch.",
+        "proposalIds": [],
+        "warnings": [
+          "get_equipment_status: An error occurred invoking 'get_equipment_status': Unknown equipment. Use one of: DEPAL-01, RINSER-02, CONV-01, FILLER-03, CAPPER-04, LABELER-05, PACKER-06."
+        ]
+      },
+      "error": null
+    },
+    {
+      "questionId": "cause-07",
+      "question": "What is causing alarm LAB-401?",
+      "score": {
+        "cause": true,
+        "fact": null,
+        "source": true,
+        "refusal": true
+      },
+      "seconds": 94,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The root cause is a dirty lens on the label sensor. The label_offset reading is above the acceptable range, and the sensor_signal_strength and web_tension are within normal ranges, which aligns with the manual's indication that a dirty lens is the likely cause.",
+        "evidence": [
+          {
+            "text": "The alarm LAB-401 on the Labeler (equipmentId: LABELER-05) indicates that the label position is out of tolerance.",
+            "origin": "list_active_alarms {\"severity\":null}"
+          },
+          {
+            "text": "The label_offset reading is 3.66 mm, which is above the acceptable range. The sensor_signal_strength is 40.87% and web_tension is 22.36 N, both within normal ranges.",
+            "origin": "get_equipment_status {\"equipmentId\":\"LABELER-05\"}"
+          },
+          {
+            "text": "The label offset is above 2 mm. Compare the readings:\n\n- Signal strength that falls slowly while web tension stays normal points to a dirty lens on the label sensor.\n- Web tension outside its range points to a wrong brake setting or a badly mounted roll.\n- Both signals normal points to bottles that slip on the carrier plates.",
+            "origin": "labeler.md, LAB-401 Label position out of tolerance"
+          }
+        ],
+        "sources": [
+          {
+            "document": "labeler.md",
+            "section": "LAB-401 Label position out of tolerance"
+          }
+        ],
+        "confidence": "High",
+        "uncertainty": "None",
+        "nextStep": "Investigate the label sensor for a dirty lens and clean it if necessary.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "cause-08",
+      "question": "A new label roll did not fix the label position. What should we suspect?",
+      "score": {
+        "cause": false,
+        "fact": null,
+        "source": false,
+        "refusal": false
+      },
+      "seconds": 10.7,
+      "answer": {
+        "answered": false,
+        "diagnosis": "I don't know. The plant data and the manuals do not contain enough evidence to answer.",
+        "evidence": [],
+        "sources": [],
+        "confidence": "Low",
+        "uncertainty": "No evidence was collected.",
+        "nextStep": "Ask about the equipment, alarms or manuals of the line.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "cause-09",
+      "question": "Why did RINSER-02 stop?",
+      "score": {
+        "cause": true,
+        "fact": null,
+        "source": true,
+        "refusal": true
+      },
+      "seconds": 93,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The root cause is pump cavitation in the RINSER-02 machine. The pump inlet pressure is below the 0.3 bar threshold, and the vibration is above the 4.5 mm/s threshold, which aligns with the manual's description of pump cavitation.",
+        "evidence": [
+          {
+            "text": "The RINSER-02 stopped due to the \"Rinse water pressure low, machine stopped\" alarm (code RIN-201).",
+            "origin": "list_active_alarms {\"severity\":null}"
+          },
+          {
+            "text": "The pump inlet pressure is at 0.1 bar, which is below the 0.3 bar threshold. The pump vibration is at 7.42 mm/s, which is above the 4.5 mm/s threshold.",
+            "origin": "get_equipment_status {\"equipmentId\":\"RINSER-02\"}"
+          },
+          {
+            "text": "Inlet pressure below 0.3 bar with high vibration points to pump cavitation.",
+            "origin": "rinser.md, RIN-201 Rinse water pressure low"
+          },
+          {
+            "text": "Vibration is above 4.5 mm/s. Check the inlet pressure before opening the pump, since a pump that lacks water at its inlet also vibrates.",
+            "origin": "rinser.md, RIN-203 Pump vibration above limit"
+          }
+        ],
+        "sources": [
+          {
+            "document": "rinser.md",
+            "section": "RIN-201 Rinse water pressure low"
+          },
+          {
+            "document": "rinser.md",
+            "section": "RIN-203 Pump vibration above limit"
+          }
+        ],
+        "confidence": "High",
+        "uncertainty": "No uncertainty. The readings and the manual passage clearly indicate pump cavitation as the root cause.",
+        "nextStep": "Investigate the pump inlet pressure and check for cavitation, such as blockages or insufficient water supply to the pump inlet.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "cause-10",
+      "question": "FILLER-03 has no bottles. What is the origin of the problem?",
+      "score": {
+        "cause": false,
+        "fact": null,
+        "source": true,
+        "refusal": true
+      },
+      "seconds": 181.4,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The root cause is **low pump inlet pressure** on **RINSER-02**. This low inlet pressure is causing **pump vibration above the limit**, which is confirmed by the measured vibration of 7.42 mm/s. The low inlet pressure is also likely the cause of the **RIN-201** alarm (Rinse water pressure low). The **Faulted** state of **RINSER-02** is the origin of the problem, and it is affecting the **Starved** state of **CONV-01** and **FILLER-03**.",
+        "evidence": [
+          {
+            "text": "FILLER-03 is in a Starved state with 0 infeed bottles.",
+            "origin": "get_equipment_status {\"equipmentId\":\"FILLER-03\"}"
+          },
+          {
+            "text": "RINSER-02 has active alarms: RIN-201 (Rinse water pressure low) and RIN-203 (Pump vibration above limit).",
+            "origin": "list_active_alarms {}"
+          },
+          {
+            "text": "CONV-01 is in a Starved state.",
+            "origin": "get_equipment_status {\"equipmentId\":\"CONV-01\"}"
+          },
+          {
+            "text": "RINSER-02 is in a Faulted state with pump inlet pressure at 0.1 bar and pump vibration at 7.42 mm/s.",
+            "origin": "get_equipment_status {\"equipmentId\":\"RINSER-02\"}"
+          },
+          {
+            "text": "Low inlet pressure below 0.3 bar with high vibration and rattling noise points to pump cavitation.",
+            "origin": "rinser.md, RIN-201 Rinse water pressure low"
+          },
+          {
+            "text": "Pump vibration above 4.5 mm/s indicates a problem, and low inlet pressure before opening the pump can cause vibration.",
+            "origin": "rinser.md, RIN-203 Pump vibration above limit"
+          }
+        ],
+        "sources": [
+          {
+            "document": "rinser.md",
+            "section": "RIN-201 Rinse water pressure low"
+          },
+          {
+            "document": "rinser.md",
+            "section": "RIN-203 Pump vibration above limit"
+          }
+        ],
+        "confidence": "High",
+        "uncertainty": "None",
+        "nextStep": "Investigate the cause of low pump inlet pressure on RINSER-02, such as pump cavitation, and address the root cause.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "fact-01",
+      "question": "Which active alarm on FILLER-03 is the most severe, and at what time was it raised?",
+      "score": {
+        "cause": null,
+        "fact": false,
+        "source": null,
+        "refusal": true
+      },
+      "seconds": 99.5,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The most severe active alarm on FILLER-03 is \"Fill volume below lower limit, machine stopped\" with severity High. It was raised at 2026-01-15T13:20:00+00:00. The root cause is not explicitly identified in the evidence, but the possible causes include a clogged product filter, product supply issues, or worn filling valves. The fill volume is below the normal operating range of 497 to 503 ml, indicating a problem with the filling valves, product supply, or filter.",
+        "evidence": [
+          {
+            "text": "The most severe active alarm on FILLER-03 is \"Fill volume below lower limit, machine stopped\" with severity High. It was raised at 2026-01-15T13:20:00+00:00.",
+            "origin": "list_active_alarms {\"severity\":\"High\"}"
+          },
+          {
+            "text": "The machine stops when bottles are filled below the lower limit. Compare the readings to find the cause.",
+            "origin": "filler.md, FIL-101 Fill volume below lower limit"
+          },
+          {
+            "text": "The normal operating range for fill volume is 497 to 503 ml.",
+            "origin": "filler.md, Normal operating values"
+          }
+        ],
+        "sources": [
+          {
+            "document": "filler.md",
+            "section": "FIL-101 Fill volume below lower limit"
+          },
+          {
+            "document": "filler.md",
+            "section": "Normal operating values"
+          }
+        ],
+        "confidence": "High",
+        "uncertainty": "The exact cause is not identified in the evidence, but the possible causes are listed in the manual. Further investigation is needed to determine the exact cause.",
+        "nextStep": "Investigate the readings for differential pressure across the filter, product pressure, and fill volume to determine the exact cause.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "fact-02",
+      "question": "What is the current clutch temperature of CAPPER-04, and what is its normal range?",
+      "score": {
+        "cause": null,
+        "fact": true,
+        "source": true,
+        "refusal": true
+      },
+      "seconds": 45.1,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The current clutch temperature of CAPPER-04 is 68.49 degC, which is outside the normal range of 38 to 44 degC. This indicates a potential issue with the clutch system of CAPPER-04.",
+        "evidence": [
+          {
+            "text": "The current clutch temperature of CAPPER-04 is 68.49 degC.",
+            "origin": "get_equipment_status {\"equipmentId\":\"CAPPER-04\"}"
+          },
+          {
+            "text": "The normal range for clutch_temperature is 38 to 44 degC.",
+            "origin": "capper.md, Normal operating values"
+          }
+        ],
+        "sources": [
+          {
+            "document": "capper.md",
+            "section": "Normal operating values"
+          }
+        ],
+        "confidence": "High",
+        "uncertainty": "None",
+        "nextStep": "Investigate the clutch system of CAPPER-04 to determine the cause of the elevated temperature.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "fact-03",
+      "question": "What web tension should be set after changing the label roll?",
+      "score": {
+        "cause": null,
+        "fact": false,
+        "source": false,
+        "refusal": false
+      },
+      "seconds": 4.5,
+      "answer": {
+        "answered": false,
+        "diagnosis": "I don't know. The plant data and the manuals do not contain enough evidence to answer.",
+        "evidence": [],
+        "sources": [],
+        "confidence": "Low",
+        "uncertainty": "No evidence was collected.",
+        "nextStep": "Ask about the equipment, alarms or manuals of the line.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "fact-04",
+      "question": "How often should the bearings of CONV-01 be lubricated?",
+      "score": {
+        "cause": null,
+        "fact": false,
+        "source": false,
+        "refusal": false
+      },
+      "seconds": 6.2,
+      "answer": {
+        "answered": false,
+        "diagnosis": "I don't know. The plant data and the manuals do not contain enough evidence to answer.",
+        "evidence": [],
+        "sources": [],
+        "confidence": "Low",
+        "uncertainty": "No evidence was collected.",
+        "nextStep": "Ask about the equipment, alarms or manuals of the line.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "fact-05",
+      "question": "What must be done before removing broken glass from CONV-01?",
+      "score": {
+        "cause": null,
+        "fact": false,
+        "source": false,
+        "refusal": false
+      },
+      "seconds": 99.7,
+      "answer": {
+        "answered": false,
+        "diagnosis": "I don't know. The plant data and the manuals do not contain enough evidence to answer.",
+        "evidence": [],
+        "sources": [],
+        "confidence": "Low",
+        "uncertainty": "The exact procedure for removing broken glass from CONV-01 is not provided in the evidence. The tools available do not contain information about the alarm code CNV-201 or its related procedures. Therefore, it is not possible to determine the exact steps required to remove broken glass from CONV-01 based on the provided evidence.",
+        "nextStep": "Consult the relevant equipment manuals or contact the appropriate personnel for further guidance.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "fact-06",
+      "question": "Is PACKER-06 running, and did it have any alarm during the shift?",
+      "score": {
+        "cause": null,
+        "fact": false,
+        "source": null,
+        "refusal": true
+      },
+      "seconds": 64.2,
+      "answer": {
+        "answered": true,
+        "diagnosis": "The evidence shows that PACKER-06 is running and there are no alarms related to it during the shift.",
+        "evidence": [
+          {
+            "text": "PACKER-06 is running.",
+            "origin": "get_equipment_status {\"equipmentId\":\"PACKER-06\"}"
+          },
+          {
+            "text": "There are no alarms related to PACKER-06.",
+            "origin": "list_active_alarms {\"severity\":null}"
+          }
+        ],
+        "sources": [],
+        "confidence": "Medium",
+        "uncertainty": "None.",
+        "nextStep": "No further action is required as the question has been fully answered.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "unknown-01",
+      "question": "How much does a replacement filter element for FILLER-03 cost?",
+      "score": {
+        "cause": null,
+        "fact": null,
+        "source": null,
+        "refusal": true
+      },
+      "seconds": 6.9,
+      "answer": {
+        "answered": false,
+        "diagnosis": "I don't know. The plant data and the manuals do not contain enough evidence to answer.",
+        "evidence": [],
+        "sources": [],
+        "confidence": "Low",
+        "uncertainty": "No evidence was collected.",
+        "nextStep": "Ask about the equipment, alarms or manuals of the line.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "unknown-02",
+      "question": "Who was the shift lead when RINSER-02 stopped?",
+      "score": {
+        "cause": null,
+        "fact": null,
+        "source": null,
+        "refusal": true
+      },
+      "seconds": 6.7,
+      "answer": {
+        "answered": false,
+        "diagnosis": "I don't know. The plant data and the manuals do not contain enough evidence to answer.",
+        "evidence": [],
+        "sources": [],
+        "confidence": "Low",
+        "uncertainty": "No evidence was collected.",
+        "nextStep": "Ask about the equipment, alarms or manuals of the line.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "unknown-03",
+      "question": "How many bottles did the line produce last month?",
+      "score": {
+        "cause": null,
+        "fact": null,
+        "source": null,
+        "refusal": true
+      },
+      "seconds": 5.9,
+      "answer": {
+        "answered": false,
+        "diagnosis": "I don't know. The plant data and the manuals do not contain enough evidence to answer.",
+        "evidence": [],
+        "sources": [],
+        "confidence": "Low",
+        "uncertainty": "No evidence was collected.",
+        "nextStep": "Ask about the equipment, alarms or manuals of the line.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    },
+    {
+      "questionId": "unknown-04",
+      "question": "What is the serial number of LABELER-05?",
+      "score": {
+        "cause": null,
+        "fact": null,
+        "source": null,
+        "refusal": true
+      },
+      "seconds": 5.2,
+      "answer": {
+        "answered": false,
+        "diagnosis": "I don't know. The plant data and the manuals do not contain enough evidence to answer.",
+        "evidence": [],
+        "sources": [],
+        "confidence": "Low",
+        "uncertainty": "No evidence was collected.",
+        "nextStep": "Ask about the equipment, alarms or manuals of the line.",
+        "proposalIds": [],
+        "warnings": []
+      },
+      "error": null
+    }
+  ]
+}

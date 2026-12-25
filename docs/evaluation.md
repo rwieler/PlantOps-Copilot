@@ -45,3 +45,32 @@ reached, the run stops instead, because that says nothing about the model.
   real equipment.
 - The source score checks the manual, not whether every cited sentence supports
   the diagnosis.
+
+## Review of the first results
+
+Claude, the AI assistant used to write this project, read all 40 answers of
+2026-12-25 and compared them with the scores. This was not an independent
+review. Two scores of `qwen3:8b` were wrong:
+
+- `cause-04` was scored as correct, but the answer blames DEPAL-01. It contains
+  the expected words "CONV-01" and "blockage" with another meaning.
+- `fact-01` was scored as wrong, but the answer names the right alarm and time.
+  It gives the message of the alarm instead of its code.
+
+The scores of `qwen3.5:9b` matched the review. The scorer and the files in
+`evals/results` were not changed afterwards.
+
+Other findings:
+
+- For seven questions with an answer in the data (four with `qwen3:8b`, three
+  with `qwen3.5:9b`) the agent said "I don't know" with no evidence collected.
+  The same happened in all eight correct refusals.
+- Neither model said that the drive must be locked out before removing broken
+  glass (`fact-05`). `qwen3.5:9b` cited the right section and still left it out.
+- Neither model found the cleared alarm of PACKER-06 (`fact-06`). They looked
+  only at active alarms.
+- Builds and tests ran on the same computer during most of the `qwen3:8b` run
+  and the start of the `qwen3.5:9b` run, so the times are approximate.
+
+These questions are now known. After changing the agent because of them, a fair
+measurement needs new questions.
