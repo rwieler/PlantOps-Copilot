@@ -9,6 +9,7 @@
     <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" />
     <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     <PackageVersion Include="ModelContextProtocol" Version="2.5.0" />
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.5.0" />
     <PackageVersion Include="OllamaSharp" Version="5.5.7" />
@@ -16,6 +17,7 @@
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
     <PackageVersion Include="System.CommandLine" Version="3.0.1" />
+    <PackageVersion Include="bunit" Version="2.15.2" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>

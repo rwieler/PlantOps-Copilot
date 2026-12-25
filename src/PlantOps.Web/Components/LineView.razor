@@ -1,0 +1,82 @@
+@if (_error is not null)
+{
+    <p class="notice" role="alert">@_error</p>
+}
+
+<ol class="line">
+    @foreach (var status in _line)
+    {
+        var alarms = _alarms.Count(a => a.EquipmentId == status.Equipment.Id);
+        <li>
+            <button type="button" disabled="@(!RendererInfo.IsInteractive)" class="machine state-@status.State.ToString().ToLowerInvariant()"
+                    aria-pressed="@(_selected == status ? "true" : "false")" @onclick="() => _selected = status">
+                <strong>@status.Equipment.Id</strong>
+                <span>@status.Equipment.Name</span>
+                <span class="state">@status.State</span>
+                <span class="muted">@(alarms switch { 0 => "No alarms", 1 => "1 alarm", _ => $"{alarms} alarms" })</span>
+            </button>
+        </li>
+    }
+</ol>
+
+@if (_selected is { } machine)
+{
+    <section class="panel">
+        <h2>@machine.Equipment.Id <span class="muted">at @machine.AsOf.ToString("HH:mm") UTC, plant time</span></h2>
+        <div class="columns">
+            <table>
+                <thead><tr><th>Reading</th><th>Value</th></tr></thead>
+                <tbody>
+                    @foreach (var reading in machine.Readings)
+                    {
+                        <tr>
+                            <td>@reading.Name.Replace('_', ' ')</td>
+                            <td>
+                                @(reading.Value is { } value ? $"{value:0.##} {reading.Unit}" : "no value")
+                                @if (reading.Quality != DataQuality.Good)
+                                {
+                                    <span class="muted">(@reading.Quality quality)</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <ul class="alarms">
+                @foreach (var alarm in _alarms.Where(a => a.EquipmentId == machine.Equipment.Id))
+                {
+                    <li><strong>@alarm.Code</strong> @alarm.Message <span class="muted">@alarm.Severity, since @alarm.RaisedAt.ToString("HH:mm")</span></li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+@code {
+    private readonly List<EquipmentStatus> _line = [];
+    private IReadOnlyList<Alarm> _alarms = [];
+    private EquipmentStatus? _selected;
+    private string? _error;
+
+    [Parameter, EditorRequired]
+    public required IEquipmentDataSource Source { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _alarms = await Source.GetActiveAlarmsAsync();
+            foreach (var equipment in await Source.ListEquipmentAsync())
+            {
+                if (await Source.GetStatusAsync(equipment.Id) is { } status)
+                {
+                    _line.Add(status);
+                }
+            }
+        }
+        catch (DataSourceUnavailableException)
+        {
+            _error = "The plant data source cannot be reached.";
+        }
+    }
+}

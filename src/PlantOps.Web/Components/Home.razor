@@ -1,0 +1,38 @@
+@page "/"
+@rendermode InteractiveServer
+
+<PageTitle>PlantOps Copilot</PageTitle>
+
+<div class="toolbar">
+    <h1>Bottling line</h1>
+    <label>
+        Simulated failure
+        <select value="@_scenario.Id" @onchange="SelectScenario" disabled="@(_busy || !RendererInfo.IsInteractive)">
+            @foreach (var scenario in ScenarioCatalog.All)
+            {
+                <option value="@scenario.Id">@scenario.Id</option>
+            }
+        </select>
+    </label>
+</div>
+
+@* The key starts these components again when the scenario changes, so data of two plants never mixes. *@
+<LineView @key="@($"line {_scenario.Id}")" Source="_source" />
+<Investigation @key="@($"ask {_scenario.Id}")" Scenario="@_scenario.Id" OnBusyChanged="busy => _busy = busy" OnFinished="() => _proposals!.RefreshAsync()" />
+<Proposals @ref="_proposals" />
+
+@code {
+    private Scenario _scenario = ScenarioCatalog.All[0];
+    private IEquipmentDataSource _source = new SimulatedEquipmentDataSource(ScenarioCatalog.All[0]);
+    private Proposals? _proposals;
+    private bool _busy;
+
+    private void SelectScenario(ChangeEventArgs change)
+    {
+        if (ScenarioCatalog.TryGet(change.Value as string, out var scenario))
+        {
+            _scenario = scenario;
+            _source = new SimulatedEquipmentDataSource(scenario);
+        }
+    }
+}

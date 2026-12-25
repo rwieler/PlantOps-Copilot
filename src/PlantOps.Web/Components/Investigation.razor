@@ -1,0 +1,170 @@
+@using System.Diagnostics
+@implements IDisposable
+@inject IInvestigationRunner Runner
+
+<section class="panel">
+    <h2>Ask about this line</h2>
+    <form @onsubmit="AskAsync" class="ask">
+        <input @bind="_question" @bind:event="oninput" maxlength="@Investigator.MaxQuestionLength" aria-label="Question" disabled="@Disabled" />
+        @if (_cancel is null)
+        {
+            <button type="submit" class="primary" disabled="@(Disabled || string.IsNullOrWhiteSpace(_question))">Investigate</button>
+        }
+        else
+        {
+            <button type="button" @onclick="Cancel">Cancel</button>
+        }
+    </form>
+
+    @if (_steps.Count > 0)
+    {
+        <ol class="steps" aria-live="polite">
+            @foreach (var (seconds, text) in _steps)
+            {
+                <li><span class="muted">@seconds s</span> @text</li>
+            }
+        </ol>
+    }
+
+    @if (_cancel is not null)
+    {
+        <p class="working">Working for @_elapsed.Elapsed.TotalSeconds.ToString("0") s with @Runner.ModelName. A local model can take a few minutes.</p>
+    }
+
+    @if (_error is not null)
+    {
+        <p class="notice" role="alert">@_error</p>
+    }
+
+    @if (_answer is { } answer)
+    {
+        <article class="answer" aria-label="Answer">
+            <h3>@(answer.Answered ? "Diagnosis" : "Not enough evidence")</h3>
+            <p class="diagnosis">@Terminal.Safe(answer.Diagnosis)</p>
+            @if (answer.Evidence.Count > 0)
+            {
+                <h3>Evidence</h3>
+                <ul>
+                    @foreach (var fact in answer.Evidence)
+                    {
+                        <li>@Terminal.Safe(fact.Text) <span class="origin">@Terminal.Safe(fact.Origin)</span></li>
+                    }
+                </ul>
+            }
+            @if (answer.Sources.Count > 0)
+            {
+                <h3>Sources</h3>
+                <ul>
+                    @foreach (var source in answer.Sources)
+                    {
+                        <li><a href="@ManualLibrary.Link(source.Document, source.Section)" target="_blank" rel="noopener">@source.Document: @source.Section</a></li>
+                    }
+                </ul>
+            }
+            <h3>Uncertainty</h3>
+            <p>The model says its confidence is <strong>@answer.Confidence.ToString().ToLowerInvariant()</strong>. @Terminal.Safe(answer.Uncertainty)</p>
+            <h3>Next step</h3>
+            <p>@Terminal.Safe(answer.NextStep)</p>
+            @if (answer.ProposalIds.Count > 0)
+            {
+                <p>Recorded for your decision below: @string.Join(", ", answer.ProposalIds.Select(id => $"proposal #{id}")).</p>
+            }
+            @foreach (var warning in answer.Warnings)
+            {
+                <p class="notice">@Terminal.Safe(warning)</p>
+            }
+            <p class="muted">@Runner.ModelName, @_elapsed.Elapsed.TotalSeconds.ToString("0") s. Check before acting.</p>
+        </article>
+    }
+</section>
+
+@code {
+    private readonly List<(int Seconds, string Text)> _steps = [];
+    private readonly Stopwatch _elapsed = new();
+    private string _question = "Why did the line stop?";
+    private CancellationTokenSource? _cancel;
+    private Answer? _answer;
+    private string? _error;
+
+    [Parameter, EditorRequired]
+    public required string Scenario { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OnBusyChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnFinished { get; set; }
+
+    private bool Disabled => _cancel is not null || !RendererInfo.IsInteractive;
+
+    // Leaving the page stops the work, so an abandoned question does not keep the model busy.
+    public void Dispose() => _cancel?.Cancel();
+
+    private void Cancel() => _cancel?.Cancel();
+
+    private async Task AskAsync()
+    {
+        if (_cancel is not null || string.IsNullOrWhiteSpace(_question))
+        {
+            return;
+        }
+
+        using var cancel = new CancellationTokenSource();
+        _cancel = cancel;
+        _steps.Clear();
+        (_answer, _error) = (null, null);
+        _elapsed.Restart();
+        await OnBusyChanged.InvokeAsync(true);
+        var clock = TickAsync(cancel.Token);
+        try
+        {
+            _answer = await Runner.RunAsync(Scenario, _question, AddStep, cancel.Token);
+        }
+        catch (InvestigationException ex)
+        {
+            _error = Terminal.Safe(ex.Message);
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            _error = "Cancelled.";
+        }
+        finally
+        {
+            _elapsed.Stop();
+            _cancel = null;
+            await cancel.CancelAsync();
+            await clock;
+        }
+
+        await OnBusyChanged.InvokeAsync(false);
+        await OnFinished.InvokeAsync();
+    }
+
+    // Called from other threads.
+    private void AddStep(string step)
+    {
+        var seconds = (int)_elapsed.Elapsed.TotalSeconds;
+        _ = InvokeAsync(() =>
+        {
+            _steps.Add((seconds, StepText.Describe(step)));
+            StateHasChanged();
+        });
+    }
+
+    /// <summary>Shows that the program is alive while the model thinks.</summary>
+    private async Task TickAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The investigation ended.
+        }
+    }
+}

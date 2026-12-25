@@ -3,6 +3,9 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="bunit" />
+    <!-- Not used directly: replaces the version that bunit brings, which has the vulnerability GHSA-rqwp-67g9-2w53. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" />
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
   </ItemGroup>
@@ -17,5 +20,6 @@
     <ProjectReference Include="../../src/PlantOps.Rag/PlantOps.Rag.csproj" />
     <ProjectReference Include="../../src/PlantOps.Simulator/PlantOps.Simulator.csproj" />
     <ProjectReference Include="../../src/PlantOps.Storage/PlantOps.Storage.csproj" />
+    <ProjectReference Include="../../src/PlantOps.Web/PlantOps.Web.csproj" />
   </ItemGroup>
 </Project>

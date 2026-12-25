@@ -18,7 +18,7 @@ sources.
 - [x] RAG over equipment manuals, with cited sources
 - [x] LLM agent with human approval for every proposed action
 - [ ] Evaluation suite, including questions it should refuse to answer
-- [ ] Local web interface
+- [x] Local web interface
 - [ ] OPC UA adapter
 
 ## Architecture
@@ -34,6 +34,8 @@ flowchart LR
         check["Citation check<br/>plain code"]
         proposals["proposals<br/>approve or reject"]
     end
+
+    web["PlantOps.Web<br/>local page"]
 
     subgraph server["PlantOps.McpServer (child process)"]
         audit["Audit filter"]
@@ -51,6 +53,8 @@ flowchart LR
 
     person --> ask --> investigator --> reporter --> check --> person
     person --> proposals --> db
+    person --> web --> investigator
+    web -->|"approve or reject"| db
     investigator <-->|"MCP over stdio"| audit --> tools
     audit --> db
     tools --> search --> manuals
@@ -71,6 +75,7 @@ flowchart LR
 | `PlantOps.Rag` | Splits manuals and searches them by meaning |
 | `PlantOps.McpServer` | Exposes the plant as MCP tools |
 | `PlantOps.Agent` | Command line, investigation and human approval |
+| `PlantOps.Web` | Local Blazor page over the same agent |
 | `PlantOps.Evals` | Scores a real model on 20 questions |
 
 ## Build and test
@@ -120,6 +125,24 @@ To use Azure OpenAI for the chat model, run `az login` and pass
 needed. Embeddings still come from Ollama. This option has not been tested
 against a real Azure resource.
 
+## Web interface
+
+The same agent in a browser, with the line, the steps while the model works, links
+from each source to the manual section, and the proposals:
+
+```shell
+dotnet run --no-build --project src/PlantOps.Web
+```
+
+Then open <http://localhost:5210>. Options such as `--model`, `--ollama`,
+`--database` and `--port` go after `--`.
+
+There is no login. The page accepts connections only from the same computer and
+refuses requests that come from other websites. Do not publish it on a network
+or behind a proxy. To approve or reject, a person types the action and the
+proposal number, so a single click is never enough. As with the command line, a
+program that controls the browser could type it too.
+
 ## MCP server
 
 After `dotnet build`, VS Code can start the server from
@@ -160,12 +183,13 @@ and token counts. Questions, answers and tool data are not included.
 
 | Decision | Reason | Cost |
 |---|---|---|
-| The model never approves anything. Approval is a command for a person and is not an MCP tool | A tool that exists can be called by mistake or through prompt injection | The person has to leave the conversation to decide |
+| The model never approves anything. A person approves on the command line or the web page, and approval is not an MCP tool | A tool that exists can be called by mistake or through prompt injection | The person has to leave the conversation to decide |
 | Two agents: one collects evidence, the other writes the report without tools | The report cannot trigger actions, and its JSON format is not mixed with tool calls | One more model request |
 | Code checks every citation against the recorded tool results | A model can invent a source. Code cannot be persuaded | It proves that the source exists, not that it supports the claim |
 | Tools run in a separate MCP server | Any MCP client can use the plant, and the agent has no private shortcut | A second process and serialization |
 | Every tool call is written to the audit log before it runs | A call that crashes still leaves a trace | One database write per call |
 | Vectors in SQLite, compared in memory behind an interface | Eight short manuals do not need a vector database | It would have to change for a large collection |
+| The web page uses Blazor Server | It comes with .NET, runs the agent in the same process and needs no separate API or JavaScript build | It only works while connected, and suits one local user |
 | Local models by default | No account, key or cost, and no data leaves the computer | Slower and weaker than large hosted models |
 | The simulator is deterministic, with a fixed clock | Tests and evaluations have one known right answer | Real plants are messier |
 
@@ -190,7 +214,7 @@ and the [data source contract](docs/equipment-data-source-contract.md).
 ## Tech stack
 
 .NET 10 · C# · Model Context Protocol · Microsoft Agent Framework · Ollama ·
-SQLite · OpenTelemetry · xUnit
+SQLite · Blazor · OpenTelemetry · xUnit
 
 ## Disclaimer
 

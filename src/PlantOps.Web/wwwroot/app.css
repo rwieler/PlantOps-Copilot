@@ -1,0 +1,68 @@
+:root {
+    color-scheme: light dark;
+    --page: light-dark(#f4f5f6, #16191c);
+    --panel: light-dark(#ffffff, #20252a);
+    --text: light-dark(#1d2328, #e6e9ec);
+    --muted: light-dark(#5a656e, #a0abb4);
+    --border: light-dark(#d3d9de, #3a4249);
+    --accent: light-dark(#0b5c8a, #7cc4ee);
+    --on-accent: light-dark(#ffffff, #10202b);
+    --running: light-dark(#1e7a46, #5cc98a);
+    --waiting: light-dark(#8a5a00, #e6b04d);
+    --faulted: light-dark(#b3261e, #ff8f86);
+    --unknown: var(--muted);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; padding: .75rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--panel); }
+header a { color: inherit; font-weight: 700; text-decoration: none; }
+header span, .muted { color: var(--muted); font-size: .875rem; font-weight: 400; }
+main { max-width: 72rem; margin: 0 auto; padding: 1.25rem; }
+h1 { font-size: 1.5rem; margin: 0; }
+h2 { font-size: 1.125rem; margin: 0 0 .5rem; }
+h3 { font-size: .9375rem; margin: 1rem 0 .25rem; }
+p { margin: .25rem 0; }
+a { color: var(--accent); }
+ul { padding-left: 1.25rem; margin: .25rem 0; }
+code { font-family: ui-monospace, Consolas, monospace; }
+
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.25rem; margin: 1rem 0; overflow-wrap: anywhere; }
+
+button, input, select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: .4rem .75rem; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+.machine:disabled { opacity: 1; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.line { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .5rem; padding: 0; margin: 1rem 0; }
+.machine { --state: var(--unknown); display: flex; flex-direction: column; width: 100%; height: 100%; text-align: left; border-top: 5px solid var(--state); }
+.machine span:nth-child(2) { font-size: .875rem; flex: 1; }
+.machine .state { color: var(--state); font-weight: 600; }
+.machine[aria-pressed="true"] { border-color: var(--state); box-shadow: 0 0 0 1px var(--state); }
+.state-running { --state: var(--running); }
+.state-starved, .state-blocked, .state-stopped { --state: var(--waiting); }
+.state-faulted { --state: var(--faulted); }
+
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .25rem .5rem .25rem 0; border-bottom: 1px solid var(--border); }
+td:last-child { font-variant-numeric: tabular-nums; }
+.alarms .muted { display: block; }
+
+.ask { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+.ask > input { flex: 1 1 18rem; }
+.ask label { display: grid; gap: .25rem; }
+.steps { list-style: none; padding: 0; margin: .75rem 0; }
+.steps .muted { display: inline-block; min-width: 3.5rem; font-variant-numeric: tabular-nums; }
+.working { color: var(--muted); }
+.notice { border: 1px solid var(--waiting); border-radius: 4px; padding: .5rem .75rem; margin: .5rem 0; }
+.answer { border-top: 1px solid var(--border); margin-top: 1rem; max-width: 65ch; }
+.diagnosis { font-size: 1.125rem; }
+.origin { display: block; color: var(--muted); font: .8125rem ui-monospace, Consolas, monospace; }
+.proposals { list-style: none; padding: 0; }
+.proposals li { border-top: 1px solid var(--border); padding: .75rem 0; }
+.manual-text { white-space: pre-wrap; font: .9375rem/1.6 ui-monospace, Consolas, monospace; }
+.passage:target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }

@@ -1,0 +1,73 @@
+@inject IProposalReviewer Reviewer
+
+<section class="panel">
+    <h2>Proposals waiting for a person</h2>
+    <p class="muted">Approving only records your decision. Nothing is ever executed.</p>
+    @if (_message is not null)
+    {
+        <p class="notice" role="status">@_message</p>
+    }
+    @if (_pending.Count == 0)
+    {
+        <p>No proposals are waiting.</p>
+    }
+    <ul class="proposals">
+        @foreach (var proposal in _pending)
+        {
+            <li @key="proposal.Id">
+                <strong>#@proposal.Id @proposal.EquipmentId: @Terminal.Safe(proposal.Action)</strong>
+                <p>@Terminal.Safe(proposal.Justification)</p>
+                @if (_deciding is { } choice && choice.Id == proposal.Id)
+                {
+                    <form @onsubmit="DecideAsync" class="ask">
+                        <label>
+                            <span>Type <code>@DecisionConfirmation.Phrase(choice.Id, choice.Decision)</code> to confirm</span>
+                            <input @bind="_typed" @bind:event="oninput" autocomplete="off" />
+                        </label>
+                        <button type="submit" class="primary" disabled="@(!DecisionConfirmation.Matches(_typed, choice.Id, choice.Decision))">Confirm</button>
+                        <button type="button" @onclick="() => _deciding = null">Back</button>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" disabled="@(!RendererInfo.IsInteractive)" @onclick="() => Choose(proposal.Id, ProposalStatus.Approved)">Approve…</button>
+                    <button type="button" disabled="@(!RendererInfo.IsInteractive)" @onclick="() => Choose(proposal.Id, ProposalStatus.Rejected)">Reject…</button>
+                }
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    private IReadOnlyList<ActionProposal> _pending = [];
+    private (long Id, ProposalStatus Decision)? _deciding;
+    private string _typed = "";
+    private string? _message;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    public async Task RefreshAsync()
+    {
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync() => _pending = await Reviewer.ListAsync(ProposalStatus.Pending);
+
+    private void Choose(long id, ProposalStatus decision) => (_deciding, _typed, _message) = ((id, decision), "", null);
+
+    private async Task DecideAsync()
+    {
+        // Checked here again: a disabled button is only a hint for the browser.
+        if (_deciding is not { } choice || !DecisionConfirmation.Matches(_typed, choice.Id, choice.Decision))
+        {
+            return;
+        }
+
+        _deciding = null;
+        _message = await Reviewer.DecideAsync(choice.Id, choice.Decision, Environment.UserName)
+            ? $"Proposal #{choice.Id}: {choice.Decision}. Nothing was executed."
+            : $"Proposal #{choice.Id} was already decided.";
+        await LoadAsync();
+    }
+}

@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace PlantOps.Agent;
 
-internal static class Terminal
+public static class Terminal
 {
     /// <summary>
     /// Makes text from a model or a database safe to print: control and formatting characters

@@ -1,0 +1,40 @@
+@page "/manuals/{Document}"
+@inject ManualLibrary Library
+
+@if (_sections.Count == 0)
+{
+    <PageTitle>Manual not found</PageTitle>
+    <h1>Manual not found</h1>
+}
+else
+{
+    <PageTitle>@_sections[0].Title</PageTitle>
+    <h1>@_sections[0].Title</h1>
+    <p class="muted">@Document, as the search sees it. Fictional equipment.</p>
+    @foreach (var group in _sections.GroupBy(s => s.Section))
+    {
+        <section id="@ManualLibrary.Anchor(group.Key)" class="panel passage">
+            <h2>@group.Key</h2>
+            <div class="manual-text">@string.Join("\n\n", group.Select(s => s.Text))</div>
+        </section>
+    }
+}
+
+@code {
+    private IReadOnlyList<ManualChunk> _sections = [];
+
+    [Parameter]
+    public string Document { get; set; } = "";
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _sections = Library.Get(Document);
+        if (_sections.Count == 0 && HttpContext is not null)
+        {
+            HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+    }
+}

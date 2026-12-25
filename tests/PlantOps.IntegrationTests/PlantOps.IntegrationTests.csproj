@@ -13,5 +13,6 @@
     <ProjectReference Include="../../src/PlantOps.Agent/PlantOps.Agent.csproj" />
     <!-- Also copies the server next to the tests, which start it as a separate process. -->
     <ProjectReference Include="../../src/PlantOps.McpServer/PlantOps.McpServer.csproj" />
+    <ProjectReference Include="../../src/PlantOps.Web/PlantOps.Web.csproj" />
   </ItemGroup>
 </Project>

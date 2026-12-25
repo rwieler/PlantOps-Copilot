@@ -79,7 +79,7 @@ public interface IProposalRecorder
 }
 
 /// <summary>
-/// Lets a person decide on proposals. Only the CLI may use it: it must never be registered in the
+/// Lets a person decide on proposals. Only the CLI and the local web page may use it: it must never be registered in the
 /// MCP server or offered to a model. Approving changes the status and nothing else.
 /// </summary>
 public interface IProposalReviewer

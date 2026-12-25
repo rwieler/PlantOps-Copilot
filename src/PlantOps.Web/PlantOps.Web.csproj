@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../PlantOps.Agent/PlantOps.Agent.csproj" />
+    <ProjectReference Include="../PlantOps.Domain/PlantOps.Domain.csproj" />
+    <ProjectReference Include="../PlantOps.Rag/PlantOps.Rag.csproj" />
+    <ProjectReference Include="../PlantOps.Simulator/PlantOps.Simulator.csproj" />
+    <ProjectReference Include="../PlantOps.Storage/PlantOps.Storage.csproj" />
+  </ItemGroup>
+</Project>

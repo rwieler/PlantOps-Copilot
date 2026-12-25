@@ -44,9 +44,8 @@ public sealed class ProposalReview(
         }
 
         await WriteAsync(proposal);
-        var verb = decision == ProposalStatus.Approved ? "approve" : "reject";
-        await output.WriteAsync($"This only records your decision. Type '{verb} {id}' to confirm: ");
-        if (await input.ReadLineAsync(cancellationToken) is not { } reply || reply.Trim() != $"{verb} {id}")
+        await output.WriteAsync($"This only records your decision. Type '{DecisionConfirmation.Phrase(id, decision)}' to confirm: ");
+        if (!DecisionConfirmation.Matches(await input.ReadLineAsync(cancellationToken), id, decision))
         {
             await output.WriteLineAsync("Not confirmed. Nothing was changed.");
             return 1;
