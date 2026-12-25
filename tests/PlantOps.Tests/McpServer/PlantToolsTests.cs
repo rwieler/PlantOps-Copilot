@@ -9,7 +9,7 @@ public class PlantToolsTests
     [Fact]
     public async Task Unreachable_plant_is_reported_as_unknown_and_not_as_healthy()
     {
-        var tools = new PlantTools(new UnreachableSource(), new ThrowingRecorder());
+        var tools = new PlantTools(new UnreachableSource(), new UnavailableManuals(), new ThrowingRecorder());
 
         var calls = new Func<Task>[]
         {
@@ -25,6 +25,23 @@ public class PlantToolsTests
             Assert.Contains("unknown", error.Message, StringComparison.Ordinal);
             Assert.DoesNotContain("opc.tcp", error.Message, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public async Task Unavailable_manuals_are_not_reported_as_an_empty_result()
+    {
+        var tools = new PlantTools(new UnreachableSource(), new UnavailableManuals(), new ThrowingRecorder());
+
+        var error = await Assert.ThrowsAsync<McpException>(() => tools.SearchManualsAsync(
+            "filter", cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.Contains("cannot be searched", error.Message, StringComparison.Ordinal);
+    }
+
+    private sealed class UnavailableManuals : IManualSearch
+    {
+        public Task<IReadOnlyList<ManualPassage>> SearchAsync(string query, int topK, CancellationToken cancellationToken) =>
+            throw new ManualSearchUnavailableException("model not installed");
     }
 
     private sealed class UnreachableSource : IEquipmentDataSource

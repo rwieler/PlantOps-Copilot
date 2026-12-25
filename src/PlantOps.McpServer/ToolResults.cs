@@ -23,3 +23,5 @@ public sealed record EventResult(DateTimeOffset Timestamp, EquipmentEventType Ty
 public sealed record EventHistoryResult(string EquipmentId, IReadOnlyList<EventResult> Events, bool Truncated);
 
 public sealed record ProposalResult(long ProposalId, ProposalStatus Status, string Note);
+
+public sealed record ManualSearchResult(IReadOnlyList<ManualPassage> Passages);

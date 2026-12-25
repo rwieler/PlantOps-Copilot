@@ -26,6 +26,15 @@ public sealed class PlantDatabase
             duration_ms REAL,
             error       TEXT
         );
+        CREATE TABLE IF NOT EXISTS manual_chunks (
+            position    INTEGER PRIMARY KEY,
+            fingerprint TEXT NOT NULL,
+            document    TEXT NOT NULL,
+            title       TEXT NOT NULL,
+            section     TEXT NOT NULL,
+            text        TEXT NOT NULL,
+            embedding   BLOB NOT NULL
+        );
         """;
 
     private readonly string _connectionString;

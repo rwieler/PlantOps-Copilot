@@ -1,10 +1,13 @@
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
+using OllamaSharp;
 using PlantOps.Domain;
 using PlantOps.McpServer;
+using PlantOps.Rag;
 using PlantOps.Simulator;
 using PlantOps.Storage;
 
@@ -23,6 +26,20 @@ if (!ScenarioCatalog.TryGet(builder.Configuration["scenario"], out var scenario)
     return 1;
 }
 
+if (!Uri.TryCreate(builder.Configuration["ollama"] ?? "http://localhost:11434", UriKind.Absolute, out var ollamaUri)
+    || (ollamaUri.Scheme != Uri.UriSchemeHttp && ollamaUri.Scheme != Uri.UriSchemeHttps))
+{
+    await Console.Error.WriteLineAsync("--ollama must be an http or https address.");
+    return 1;
+}
+
+var manualsPath = builder.Configuration["manuals"] ?? Path.Combine(AppContext.BaseDirectory, "manuals");
+if (!Directory.Exists(manualsPath))
+{
+    await Console.Error.WriteLineAsync($"Manuals directory not found: {manualsPath}");
+    return 1;
+}
+
 // stdout carries the protocol, so every log goes to stderr.
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
@@ -32,6 +49,14 @@ builder.Services.AddSingleton<IEquipmentDataSource>(new SimulatedEquipmentDataSo
 builder.Services.AddSingleton(PlantDatabase.Open(builder.Configuration["database"] ?? PlantDatabase.DefaultPath));
 builder.Services.AddSingleton<IProposalRecorder, SqliteProposalRecorder>();
 builder.Services.AddSingleton<IToolCallAudit, SqliteToolCallAudit>();
+builder.Services.AddSingleton<IManualIndexStore, SqliteManualIndexStore>();
+builder.Services.AddSingleton<IVectorIndex, InMemoryCosineIndex>();
+builder.Services.AddSingleton(EmbeddingProfile.NomicEmbedText);
+builder.Services.AddSingleton(ManualChunker.LoadDirectory(manualsPath));
+builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(services => new OllamaApiClient(
+    new HttpClient { BaseAddress = ollamaUri, Timeout = TimeSpan.FromSeconds(60) },
+    services.GetRequiredService<EmbeddingProfile>().Model));
+builder.Services.AddSingleton<IManualSearch, ManualSearch>();
 builder.Services.AddSingleton<ToolCallAuditor>();
 
 builder.Services

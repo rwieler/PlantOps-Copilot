@@ -14,7 +14,7 @@ sources.
 
 - [x] Deterministic plant simulator with known failure scenarios
 - [x] MCP server exposing plant data as tools
-- [ ] RAG over equipment manuals, with cited sources
+- [x] RAG over equipment manuals, with cited sources
 - [ ] LLM agent with human approval for every proposed action
 - [ ] Evaluation suite, including questions it should refuse to answer
 - [ ] OPC UA adapter
@@ -43,7 +43,12 @@ dotnet src/PlantOps.McpServer/bin/Debug/net10.0/PlantOps.McpServer.dll --scenari
 | `get_equipment_status` | Current state and latest readings of a machine |
 | `list_active_alarms` | Active alarms, optionally by severity |
 | `get_event_history` | Up to 20 past events of a machine in an interval |
+| `search_manuals` | Passages from the manuals with document and section |
 | `propose_action` | Records a pending proposal and never executes it |
+
+`search_manuals` needs [Ollama](https://ollama.com) running with
+`ollama pull nomic-embed-text`. The other tools work without it. See
+[how retrieval works](docs/retrieval.md) and its limitations.
 
 Scenarios: `filler-low-fill`, `filler-starved`, `capper-torque`,
 `labeler-offset` and `rinser-low-pressure`.
