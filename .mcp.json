@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "plantops": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "src/PlantOps.McpServer/bin/Debug/net10.0/PlantOps.McpServer.dll",
+        "--scenario",
+        "filler-low-fill"
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="ModelContextProtocol" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PlantOps.Domain/PlantOps.Domain.csproj" />
+    <ProjectReference Include="../PlantOps.Simulator/PlantOps.Simulator.csproj" />
+    <ProjectReference Include="../PlantOps.Storage/PlantOps.Storage.csproj" />
+  </ItemGroup>
+</Project>

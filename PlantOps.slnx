@@ -1,9 +1,12 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/PlantOps.Domain/PlantOps.Domain.csproj" />
+    <Project Path="src/PlantOps.McpServer/PlantOps.McpServer.csproj" />
     <Project Path="src/PlantOps.Simulator/PlantOps.Simulator.csproj" />
+    <Project Path="src/PlantOps.Storage/PlantOps.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PlantOps.IntegrationTests/PlantOps.IntegrationTests.csproj" />
     <Project Path="tests/PlantOps.Tests/PlantOps.Tests.csproj" />
   </Folder>
 </Solution>

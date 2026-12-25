@@ -1,0 +1,50 @@
+using Microsoft.Data.Sqlite;
+using ModelContextProtocol.Client;
+
+namespace PlantOps.IntegrationTests;
+
+/// <summary>Starts the real server as a child process, with its own temporary database.</summary>
+public sealed class ServerFixture : IAsyncLifetime
+{
+    private readonly string _directory = Directory.CreateTempSubdirectory("plantops-").FullName;
+
+    public static string ServerPath => Path.Combine(AppContext.BaseDirectory, "PlantOps.McpServer.dll");
+
+    public McpClient Client { get; private set; } = null!;
+
+    private string DatabasePath => Path.Combine(_directory, "test.db");
+
+    public async ValueTask InitializeAsync() =>
+        Client = await McpClient.CreateAsync(new StdioClientTransport(new StdioClientTransportOptions
+        {
+            Name = "plantops",
+            Command = "dotnet",
+            Arguments = [ServerPath, "--scenario", "filler-low-fill", "--database", DatabasePath],
+        }));
+
+    public async ValueTask DisposeAsync()
+    {
+        await Client.DisposeAsync();
+        SqliteConnection.ClearAllPools();
+        Directory.Delete(_directory, recursive: true);
+    }
+
+    /// <summary>Runs a query and returns each row with its columns joined by '|'.</summary>
+    public IReadOnlyList<string> Query(string sql)
+    {
+        using var connection = new SqliteConnection($"Data Source={DatabasePath};Mode=ReadOnly");
+        connection.Open();
+        using var command = connection.CreateCommand();
+#pragma warning disable CA2100 // Queries are constants in the tests.
+        command.CommandText = sql;
+#pragma warning restore CA2100
+        using var reader = command.ExecuteReader();
+        var rows = new List<string>();
+        while (reader.Read())
+        {
+            rows.Add(string.Join('|', Enumerable.Range(0, reader.FieldCount).Select(reader.GetValue)));
+        }
+
+        return rows;
+    }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Also copies the server next to the tests, which start it as a separate process. -->
+    <ProjectReference Include="../../src/PlantOps.McpServer/PlantOps.McpServer.csproj" />
+  </ItemGroup>
+</Project>
