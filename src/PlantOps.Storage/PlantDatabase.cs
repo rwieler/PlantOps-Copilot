@@ -52,7 +52,8 @@ public sealed class PlantDatabase
     /// the server and the CLI find the same file.
     /// </summary>
     public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PlantOps", "plantops.db");
+        Environment.GetFolderPath(
+            Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "PlantOps", "plantops.db");
 
     /// <summary>Opens the database, creating the file and the tables when missing.</summary>
     public static PlantDatabase Open(string path)

@@ -1,5 +1,7 @@
 # PlantOps Copilot
 
+[![CI](https://github.com/rwieler/PlantOps-Copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/rwieler/PlantOps-Copilot/actions/workflows/ci.yml)
+
 An AI assistant that helps operators investigate equipment alarms on a
 fictional bottling line.
 
@@ -7,8 +9,7 @@ Ask *"Why did FILLER-03 stop?"* and the agent checks equipment status, alarms
 and event history, searches the manuals, and suggests a diagnosis with its
 sources.
 
-> 🚧 **Work in progress.** The features below are planned and will be checked
-> off as they are completed.
+> 🚧 **Work in progress.** Unchecked features below are planned.
 
 ## Roadmap
 
@@ -20,6 +21,58 @@ sources.
 - [ ] Local web interface
 - [ ] OPC UA adapter
 
+## Architecture
+
+```mermaid
+flowchart LR
+    person([Person])
+
+    subgraph cli["plantops (command line process)"]
+        ask["ask"]
+        investigator["Investigator agent<br/>calls tools"]
+        reporter["Reporter agent<br/>no tools"]
+        check["Citation check<br/>plain code"]
+        proposals["proposals<br/>approve or reject"]
+    end
+
+    subgraph server["PlantOps.McpServer (child process)"]
+        audit["Audit filter"]
+        tools["5 plant tools"]
+        search["Manual search"]
+    end
+
+    source{{"IEquipmentDataSource"}}
+    simulator["Simulator"]
+    opcua["OPC UA adapter<br/>(planned)"]
+    manuals[/"Markdown manuals"/]
+    db[("SQLite")]
+    chat["Chat model<br/>Ollama or Azure OpenAI"]
+    embeddings["Embedding model<br/>Ollama"]
+
+    person --> ask --> investigator --> reporter --> check --> person
+    person --> proposals --> db
+    investigator <-->|"MCP over stdio"| audit --> tools
+    audit --> db
+    tools --> search --> manuals
+    tools -->|"pending proposals"| db
+    tools --> source
+    simulator -.->|implements| source
+    opcua -.->|will implement| source
+    investigator --> chat
+    reporter --> chat
+    search --> embeddings
+```
+
+| Project | Responsibility |
+|---|---|
+| `PlantOps.Domain` | Types and interfaces, without dependencies |
+| `PlantOps.Simulator` | Bottling line with five failure scenarios |
+| `PlantOps.Storage` | SQLite: proposals, decisions, audit and vectors |
+| `PlantOps.Rag` | Splits manuals and searches them by meaning |
+| `PlantOps.McpServer` | Exposes the plant as MCP tools |
+| `PlantOps.Agent` | Command line, investigation and human approval |
+| `PlantOps.Evals` | Scores a real model on 20 questions |
+
 ## Build and test
 
 Requires the .NET 10 SDK.
@@ -28,6 +81,9 @@ Requires the .NET 10 SDK.
 dotnet build
 dotnet test
 ```
+
+The tests need no model: chat and embeddings are faked. GitHub Actions runs them
+on Linux and Windows.
 
 ## Ask a question
 
@@ -99,6 +155,37 @@ It is off until the standard variable `OTEL_EXPORTER_OTLP_ENDPOINT` is set, for
 example to `http://localhost:4317`. One trace then shows a whole investigation:
 model requests, tool calls and the work in the server process, with durations
 and token counts. Questions, answers and tool data are not included.
+
+## Technical decisions
+
+| Decision | Reason | Cost |
+|---|---|---|
+| The model never approves anything. Approval is a command for a person and is not an MCP tool | A tool that exists can be called by mistake or through prompt injection | The person has to leave the conversation to decide |
+| Two agents: one collects evidence, the other writes the report without tools | The report cannot trigger actions, and its JSON format is not mixed with tool calls | One more model request |
+| Code checks every citation against the recorded tool results | A model can invent a source. Code cannot be persuaded | It proves that the source exists, not that it supports the claim |
+| Tools run in a separate MCP server | Any MCP client can use the plant, and the agent has no private shortcut | A second process and serialization |
+| Every tool call is written to the audit log before it runs | A call that crashes still leaves a trace | One database write per call |
+| Vectors in SQLite, compared in memory behind an interface | Eight short manuals do not need a vector database | It would have to change for a large collection |
+| Local models by default | No account, key or cost, and no data leaves the computer | Slower and weaker than large hosted models |
+| The simulator is deterministic, with a fixed clock | Tests and evaluations have one known right answer | Real plants are messier |
+
+More detail: [retrieval](docs/retrieval.md), [evaluation](docs/evaluation.md)
+and the [data source contract](docs/equipment-data-source-contract.md).
+
+## Limitations
+
+- Everything is simulated. There is no connection to real equipment yet, and
+  each run shows one scenario with one cause.
+- The confidence level is the model's own opinion. In the runs so far it said
+  "High" too easily, so read the evidence instead.
+- An answer takes one to a few minutes on a laptop.
+- Manual text is marked as data and the tools cannot execute anything, which
+  limits prompt injection but does not make it impossible to mislead a model.
+- The audit log and the approvals are ordinary SQLite rows. Someone with access
+  to the file can change them.
+- Questions and manuals are in English only.
+- Azure OpenAI is supported in code but has not been tested against a real
+  resource.
 
 ## Tech stack
 
