@@ -17,6 +17,12 @@ public sealed class PlantDatabase
             status        TEXT NOT NULL CHECK (status IN ('Pending', 'Approved', 'Rejected')),
             created_at    TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS proposal_decisions (
+            proposal_id INTEGER PRIMARY KEY REFERENCES proposals (id),
+            decision    TEXT NOT NULL CHECK (decision IN ('Approved', 'Rejected')),
+            decided_by  TEXT NOT NULL,
+            decided_at  TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS tool_calls (
             id          INTEGER PRIMARY KEY AUTOINCREMENT,
             started_at  TEXT NOT NULL,

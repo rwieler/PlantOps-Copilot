@@ -15,7 +15,7 @@ sources.
 - [x] Deterministic plant simulator with known failure scenarios
 - [x] MCP server exposing plant data as tools
 - [x] RAG over equipment manuals, with cited sources
-- [ ] LLM agent with human approval for every proposed action
+- [x] LLM agent with human approval for every proposed action
 - [ ] Evaluation suite, including questions it should refuse to answer
 - [ ] OPC UA adapter
 
@@ -27,6 +27,41 @@ Requires the .NET 10 SDK.
 dotnet build
 dotnet test
 ```
+
+## Ask a question
+
+Requires [Ollama](https://ollama.com) with two models:
+
+```shell
+ollama pull qwen3:8b
+ollama pull nomic-embed-text
+dotnet build
+dotnet run --no-build --project src/PlantOps.Agent -- ask "Why did FILLER-03 stop?" --scenario filler-low-fill
+```
+
+The answer has a diagnosis, evidence, sources, uncertainty and a next step.
+Citations are checked against what the tools really returned, and an answer
+without evidence becomes "I don't know".
+
+A local model can take minutes on a CPU. Ollama ignores Intel integrated GPUs
+unless `OLLAMA_IGPU_ENABLE=1` is set before it starts. Use `--model` to try
+another model and `--timeout` to change the limit of 600 seconds.
+
+The agent can propose an action when asked to, but only a person can decide:
+
+```shell
+dotnet run --no-build --project src/PlantOps.Agent -- proposals list
+dotnet run --no-build --project src/PlantOps.Agent -- proposals approve 1
+```
+
+Approving only records the decision. Nothing is ever executed. The command
+refuses piped input, but a program that controls a real terminal could still
+type the confirmation, so do not give other agents access to your terminal.
+
+To use Azure OpenAI for the chat model, run `az login` and pass
+`--provider azure --model <deployment> --azure-endpoint <address>`. No key is
+needed. Embeddings still come from Ollama. This option has not been tested
+against a real Azure resource.
 
 ## MCP server
 

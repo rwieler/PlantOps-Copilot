@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>plantops</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Microsoft.Agents.AI" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
+    <PackageReference Include="ModelContextProtocol.Core" />
+    <PackageReference Include="OllamaSharp" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PlantOps.Domain/PlantOps.Domain.csproj" />
+    <ProjectReference Include="../PlantOps.Storage/PlantOps.Storage.csproj" />
+
+    <!-- Copies the server next to the CLI, which starts it as a separate process. The code must not use
+         its types: ArchitectureTests checks it. -->
+    <ProjectReference Include="../PlantOps.McpServer/PlantOps.McpServer.csproj" />
+  </ItemGroup>
+</Project>

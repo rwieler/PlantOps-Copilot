@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/PlantOps.Agent/PlantOps.Agent.csproj" />
     <Project Path="src/PlantOps.Domain/PlantOps.Domain.csproj" />
     <Project Path="src/PlantOps.McpServer/PlantOps.McpServer.csproj" />
     <Project Path="src/PlantOps.Rag/PlantOps.Rag.csproj" />

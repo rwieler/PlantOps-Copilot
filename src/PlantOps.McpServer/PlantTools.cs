@@ -50,7 +50,7 @@ public sealed class PlantTools(IEquipmentDataSource source, IManualSearch manual
     [McpServerTool(Name = "list_active_alarms", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Lists the alarms that are active now on the whole line, newest first.")]
     public async Task<AlarmListResult> ListActiveAlarmsAsync(
-        [Description("Optional exact severity: Low, Medium, High or Critical. Omit it to list all.")] string? severity = null,
+        [Description("Leave it out to list all alarms, which is the usual choice. Otherwise one exact severity: Low, Medium, High or Critical.")] string? severity = null,
         CancellationToken cancellationToken = default)
     {
         var filter = ParseSeverity(severity);

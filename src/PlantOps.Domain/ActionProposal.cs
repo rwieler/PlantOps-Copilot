@@ -77,3 +77,23 @@ public interface IProposalRecorder
 {
     Task<ActionProposal> RecordAsync(ProposalDraft draft, CancellationToken cancellationToken = default);
 }
+
+/// <summary>
+/// Lets a person decide on proposals. Only the CLI may use it: it must never be registered in the
+/// MCP server or offered to a model. Approving changes the status and nothing else.
+/// </summary>
+public interface IProposalReviewer
+{
+    /// <summary>Lists proposals, oldest first.</summary>
+    Task<IReadOnlyList<ActionProposal>> ListAsync(
+        ProposalStatus? status = null, CancellationToken cancellationToken = default);
+
+    Task<ActionProposal?> GetAsync(long id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Approves or rejects a pending proposal. Returns false when it does not exist or was already
+    /// decided, so a decision can never be changed.
+    /// </summary>
+    Task<bool> DecideAsync(
+        long id, ProposalStatus decision, string decidedBy, CancellationToken cancellationToken = default);
+}
